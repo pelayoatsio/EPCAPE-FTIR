@@ -4,22 +4,21 @@
 %Makes Figure S2 and S5
 %Date Last Edited: 11/05/25
 
+% Clear workspace
 clear
 clc
 close all
 
+% Read in FTIR data
 cd 'D:\EPCAPE Correlations'
-
 Conc_T = readtable('UCSDLibraryFTIRv102125 - -30highlow.csv');
-
 TTraj = readtable('EPCAPE_trajectory_cluster_UTC_updated.csv');
 T_APS = readtable('CombinedAPSData.csv');
-condition1 = Conc_T.x3OFG == 1;
-condition3 = Conc_T.MaintenanceFlag == 0;
-condition4 = Conc_T.FilterMask == 4;
-condition5 = Conc_T.volume > 3;
-
-combinedCondition = condition1 & condition3 & condition4 & condition5;
+x3OFG       = Conc_T.x3OFG == 1;
+noMaintenance = Conc_T.MaintenanceFlag == 0;
+filterMask   = Conc_T.FilterMask == 4;
+volumeMin       = Conc_T.volume > 3;
+combinedCondition = x3OFG & noMaintenance & filterMask & volumeMin;
 Conc_T = Conc_T(combinedCondition, :);
 
 customColors = [255/255 0 255/255;
@@ -28,20 +27,18 @@ customColors = [255/255 0 255/255;
                 0 1 0;
                 0 128/255 128/255];
 
+% Read in PMF 2F to 6F data and add to table
 cd 'C:\PMF\100625PierAmmSub30v2\soln_040'
 G_Table = readtable('G_FACTOR.TXT');
 F_Table = readtable('F_FACTOR.TXT');
 G_Array = table2array(G_Table);
 F_Array = table2array(F_Table);
-
 cd 'C:\PMF\100625PierAmmSub30v2'
 fid = fopen('samples.txt', 'r');
 samplenames = textscan(fid, '%s', 'Delimiter', '\n');
 samplenames = samplenames{1};
-
 [isMatch, idx] = ismember(samplenames, Conc_T.FilterID);
 Conc_T_Rearrange = Conc_T(idx(isMatch), :);
-
 Conc_T_Rearrange.G_Factor_2F_Alcohol = G_Array(:,1).*0.20 + G_Array(:,2).*4.3;
 Conc_T_Rearrange.G_Factor_2F_Alkane = G_Array(:,1).*7.9 + G_Array(:,2).*2.46;
 Conc_T_Rearrange.G_Factor_2F_Amine = G_Array(:,1).*0.21 + G_Array(:,2).*0.77;
@@ -53,14 +50,11 @@ G_Table = readtable('G_FACTOR.TXT');
 F_Table = readtable('F_FACTOR.TXT');
 G_Array = table2array(G_Table);
 F_Array = table2array(F_Table);
-
 cd 'C:\PMF\100625PierAmmSub30v2'
 fid = fopen('samples.txt', 'r');
 samplenames = textscan(fid, '%s', 'Delimiter', '\n');
 samplenames = samplenames{1};
-
 [isMatch, idx] = ismember(samplenames, Conc_T.FilterID);
-
 Conc_T_Rearrange.G_Factor_3F_Alcohol = G_Array(:,1).*0.21 + G_Array(:,2).*0.23 + G_Array(:,3).*5.13;
 Conc_T_Rearrange.G_Factor_3F_Alkane = G_Array(:,1).*6.92 + G_Array(:,2).*3.49 + G_Array(:,3).*0.42;
 Conc_T_Rearrange.G_Factor_3F_Amine = G_Array(:,1).*0.121 + G_Array(:,2).*6.29 + G_Array(:,3).*0.463;
@@ -72,12 +66,10 @@ G_Table = readtable('G_FACTOR.TXT');
 F_Table = readtable('F_FACTOR.TXT');
 G_Array = table2array(G_Table);
 F_Array = table2array(F_Table);
-
 cd 'C:\PMF\100625PierAmmSub30v2'
 fid = fopen('samples.txt', 'r');
 samplenames = textscan(fid, '%s', 'Delimiter', '\n');
 samplenames = samplenames{1};
-
 [isMatch, idx] = ismember(samplenames, Conc_T.FilterID);
 
 Conc_T_Rearrange.G_Factor_4F_Alcohol = G_Array(:,1).*4.3 + G_Array(:,2).*0.42 + G_Array(:,3).*0.344 + G_Array(:,4).*0.182;
@@ -85,7 +77,6 @@ Conc_T_Rearrange.G_Factor_4F_Alkane = G_Array(:,1).*0.4817 + G_Array(:,2).*5.335
 Conc_T_Rearrange.G_Factor_4F_Amine = G_Array(:,1).*0.522 + G_Array(:,2).*0.305 + G_Array(:,3).*0.53 + G_Array(:,4).*0;
 Conc_T_Rearrange.G_Factor_4F_Acid = G_Array(:,1).*0.018 + G_Array(:,2).*2.11 + G_Array(:,3).*0 + G_Array(:,4).*0.371;
 Conc_T_Rearrange.G_Factor_4F_Carb = G_Array(:,1).*0.16 + G_Array(:,2).*0 + G_Array(:,3).*4.55 + G_Array(:,4).*0;
-
 cd 'C:\PMF\100625PierAmmSub30v2\soln_121'
 G_Table = readtable('G_FACTOR.TXT');
 F_Table = readtable('F_FACTOR.TXT');
@@ -96,9 +87,7 @@ cd 'C:\PMF\100625PierAmmSub30v2'
 fid = fopen('samples.txt', 'r');
 samplenames = textscan(fid, '%s', 'Delimiter', '\n');
 samplenames = samplenames{1};
-
 [isMatch, idx] = ismember(samplenames, Conc_T.FilterID);
-
 Conc_T_Rearrange.G_Factor_5F_Alcohol = G_Array(:,1).*0.118 + G_Array(:,2).*0.42 + G_Array(:,3).*4.05 + G_Array(:,4).*0.085 + G_Array(:,5).*0.054;
 Conc_T_Rearrange.G_Factor_5F_Alkane = G_Array(:,1).*1.14 + G_Array(:,2).*5.47 + G_Array(:,3).*0.44 + G_Array(:,4).*3.26 + G_Array(:,5).*3.09;
 Conc_T_Rearrange.G_Factor_5F_Amine = G_Array(:,1).*1.26 + G_Array(:,2).*0.147 + G_Array(:,3).*0.3955 + G_Array(:,4).*0.000 + G_Array(:,5).*0.049;
@@ -110,14 +99,11 @@ G_Table = readtable('G_FACTOR.TXT');
 F_Table = readtable('F_FACTOR.TXT');
 G_Array = table2array(G_Table);
 F_Array = table2array(F_Table);
-
 cd 'C:\PMF\100625PierAmmSub30v2'
 fid = fopen('samples.txt', 'r');
 samplenames = textscan(fid, '%s', 'Delimiter', '\n');
 samplenames = samplenames{1};
-
 [isMatch, idx] = ismember(samplenames, Conc_T.FilterID);
-
 Conc_T_Rearrange.G_Factor_6F_Alcohol = G_Array(:,1).*0.29406 + G_Array(:,2).*0.054 + G_Array(:,3).*0.85394 + G_Array(:,4).*0.17909 + G_Array(:,5).*0.39541 + G_Array(:,6).*1.6635;
 Conc_T_Rearrange.G_Factor_6F_Alkane = G_Array(:,1).*2.8517 + G_Array(:,2).*1.9922 + G_Array(:,3).*2.9378 + G_Array(:,4).*0 + G_Array(:,5).*0.8156 + G_Array(:,6).*5.8167;
 Conc_T_Rearrange.G_Factor_6F_Amine = G_Array(:,1).*0.8605 + G_Array(:,2).*0 + G_Array(:,3).*0.0602 + G_Array(:,4).*1.2002 + G_Array(:,5).*0 + G_Array(:,6).*0.1347;
@@ -126,24 +112,19 @@ Conc_T_Rearrange.G_Factor_6F_Carb = G_Array(:,1).*3.1646 + G_Array(:,2).*0 + G_A
 
 Conc_T_Rearrange = sortrows(Conc_T_Rearrange, 'Start');
 
+% Read in back-trajectory data and add to table
 cd 'D:\EPCAPE Correlations'
-
 TTraj = readtable('EPCAPE_trajectory_cluster_UTC_updated.csv');
 Start = Conc_T_Rearrange.Start;
 Stop = Conc_T_Rearrange.Stop;
-
 Traj_Time = TTraj.DatetimeUTC;
 Traj = TTraj.ARMTRAJSFC;
-
 TrajSegments = cell(length(Start), 1);
-
 for i = 1:length(Start)
     idx = Traj_Time >= Start(i) & Traj_Time <= Stop(i);
     TrajSegments{i} = Traj(idx);
 end
-
 ARMTRAJ58 = NaN(size(TrajSegments));
-
 for i = 1:length(TrajSegments)
     values = TrajSegments{i};
     if numel(values) >= 8
@@ -155,7 +136,6 @@ for i = 1:length(TrajSegments)
         end
     end
 end
-
 Conc_T_Rearrange.ARMTRAJ58 = ARMTRAJ58;
 T_Traj1 = Conc_T_Rearrange(ARMTRAJ58 == 1, :);
 T_Traj2 = Conc_T_Rearrange(ARMTRAJ58 == 2, :);
@@ -169,12 +149,12 @@ customColors = [255/255 0 255/255;
                 0 1 0;
                 0 128/255 128/255];
 
+% Compare only ADL values
 Conc_T_Rearrange_NoHydrate = Conc_T_Rearrange(Conc_T_Rearrange.HydrateMask041924 == 0, :);
 Conc_T_Rearrange_BDL = Conc_T_Rearrange_NoHydrate;
 
 vars = {'Alcohol_Sum_', 'Alkane', 'Amine', 'Acid_Sum_', 'Carbonyl'};
 GF_bases = {'Alcohol', 'Alkane', 'Amine', 'Acid', 'Carb'};
-
 for v = 1:length(vars)
     varName = vars{v};
     GF_base = GF_bases{v};
@@ -200,7 +180,6 @@ figure(2500)
 t = tiledlayout(2,4);
 t.TileSpacing = 'compact';
 t.Padding = 'compact';
-
 for factorNum = 2:5
     nexttile(factorNum - 1)
     sumCompounds = zeros(height(Conc_T_Rearrange_BDL), 1);
@@ -252,7 +231,6 @@ nexttile(3)
 ylabel('')
 nexttile(4)
 ylabel('')
-
 nexttile(2)
 nexttile(1)
 xlabel('')
@@ -261,7 +239,6 @@ ylim([0 5])
 text(0.02, 0.95, 'a) Scripps Pier', 'Units', 'normalized', ...
     'FontSize', 14, 'FontWeight', 'bold', ...
     'HorizontalAlignment', 'left', 'VerticalAlignment', 'top');
-
 nexttile(2)
 xlabel('')
 ylim([0 5])
@@ -295,11 +272,9 @@ fprintf('Number of rows where all variables > 0: %d\n', height(Conc_T_filtered))
 %% Figure S5
 figure(3000)
 tiledlayout(5, 2, 'TileSpacing', 'compact', 'Padding', 'compact');
-
 trajGroups = {1, 2, 3, 4, 5};
 titles = {'ARMTRAJ58 = 1–5', 'ARMTRAJ58 = 1', 'ARMTRAJ58 = 2', ...
           'ARMTRAJ58 = 3', 'ARMTRAJ58 = 4', 'ARMTRAJ58 = 5'};
-
 for i = 1:length(trajGroups)
     tileIndex = 2*i;
     nexttile(tileIndex);

@@ -9,32 +9,28 @@ clear
 clc
 close all
 
-%Read in PMF composition
+% Read in PMF composition
 cd 'D:\EPCAPE Correlations'
 T = readtable('FINALSOLUTION - FixedFF2.csv');
 conc = [T.Alcohol_Sum_ T.Alkane T.Amine T.Acid_Sum_ T.Carbonyl];
 
-%Pie charts
+% OFG color scheme
 customColors = [255/255 0 255/255; 0 0 255/255; 255/255 128/255 0; 0 1 0; 0 128/255 128/255];
 
 %% Figure 3 and Table S6
-figure()
+figure('Position',[25 25 1800 900])
 t = tiledlayout(4, 4, 'TileSpacing', 'compact', 'Padding', 'compact');
-
-% Specify the exact rows you want to use
 rowsToPlot = [1 1 2 2 3 3 4 4 5 6 7 8 9 10 11 12];
 
 for i = 1:length(rowsToPlot)
-    rowIdx = rowsToPlot(i);              % Get the desired row index
-    conctemp = conc(rowIdx, :);          % Get data from that row
-    PM1_Row_Sum = nansum(conctemp);      % Sum of that row
-    PM1_Mass_Fraction_Normalized = (conctemp ./ PM1_Row_Sum) * 100;  % Normalize to %
+    rowIdx = rowsToPlot(i);  
+    conctemp = conc(rowIdx, :); 
+    PM1_Row_Sum = nansum(conctemp);
+    PM1_Mass_Fraction_Normalized = (conctemp ./ PM1_Row_Sum) * 100;
 
     ax = nexttile;
-    h = pie(PM1_Mass_Fraction_Normalized);   % Draw pie chart
-    colormap(ax, customColors);              % Apply custom colormap
-
-    % Format percentage labels to 2 decimal places
+    h = pie(PM1_Mass_Fraction_Normalized);
+    colormap(ax, customColors);
     textObjs = findobj(h, 'Type', 'text'); 
     for k = 1:length(textObjs)
         val = PM1_Mass_Fraction_Normalized(k);

@@ -4,51 +4,42 @@
 %Makes Figure S1
 %Date Last Edited: 11/05/25
 
-%Clear workspace
+% Clear workspace
 clear
 clc
 close all
 
-%Load in FTIR data then separate by site and size and filter
+% Load in FTIR data then separate by site and size and filter
 cd 'D:\EPCAPE Correlations'
 
-T_Conc = readtable('FTIRLibraryReuploadConc072924 - UCSDLibraryUploadBDL=0KeepUnidAlc1AcidSTDRep073024.csv');
 T_Conc = readtable('UCSDLibraryFTIRv102125 - -30highlow.csv');
 
-condition1 = T_Conc.x3OFG == 1;
-condition2 = T_Conc.Alkane > 0;
-condition3 = T_Conc.MaintenanceFlag == 0;
-condition4 = T_Conc.FilterMask == 1;
-condition5 = T_Conc.volume > 3;
-
-combinedCondition = condition1 & condition3 & condition4 & condition5;
+x3OFG       = T_Conc.x3OFG == 1;
+noMaintenance = T_Conc.MaintenanceFlag == 0;
+filterMask   = T_Conc.FilterMask == 1;
+volumeMin       = T_Conc.volume > 3;
+combinedCondition = x3OFG & noMaintenance & filterMask & volumeMin;
 T_Sol = T_Conc(combinedCondition, :);
 
-condition1 = T_Conc.x3OFG == 1;
-condition2 = T_Conc.Alkane > 0;
-condition3 = T_Conc.MaintenanceFlag == 0;
-condition4 = T_Conc.FilterMask == 4;
-condition5 = T_Conc.volume > 3;
-
-combinedCondition = condition1 & condition3 & condition4 & condition5;
+x3OFG       = T_Conc.x3OFG == 1;
+noMaintenance = T_Conc.MaintenanceFlag == 0;
+filterMask   = T_Conc.FilterMask == 4;
+volumeMin       = T_Conc.volume > 3;
+combinedCondition = x3OFG & noMaintenance & filterMask & volumeMin;
 T_Pier = T_Conc(combinedCondition, :);
 
-condition1 = T_Conc.x3OFG == 1;
-condition2 = T_Conc.Alkane > 0;
-condition3 = T_Conc.MaintenanceFlag == 0;
-condition4 = T_Conc.FilterMask == 3;
-condition5 = T_Conc.volume > 3;
-
-combinedCondition = condition1 & condition3 & condition4 & condition5;
+x3OFG       = T_Conc.x3OFG == 1;
+noMaintenance = T_Conc.MaintenanceFlag == 0;
+filterMask   = T_Conc.FilterMask == 3;
+volumeMin       = T_Conc.volume > 3;
+combinedCondition = x3OFG & noMaintenance & filterMask & volumeMin;
 T_B05 = T_Conc(combinedCondition, :);
 
-condition1 = T_Conc.x3OFG == 1;
-condition2 = T_Conc.Alkane > 0;
-condition3 = T_Conc.MaintenanceFlag == 0;
-condition4 = T_Conc.FilterMask == 3;
-condition5 = T_Conc.volume > 3;
-
-combinedCondition = condition1 & condition3 & condition4 & condition5;
+x3OFG       = T_Conc.x3OFG == 1;
+noMaintenance = T_Conc.MaintenanceFlag == 0;
+filterMask   = T_Conc.FilterMask == 2;
+volumeMin       = T_Conc.volume > 3;
+combinedCondition = x3OFG & noMaintenance & filterMask & volumeMin;
 T_B18 = T_Conc(combinedCondition, :);
 
 varNames = {'Alcohol_Sum_', 'Alkane', 'Amine', 'Acid_Sum_', 'Carbonyl'};
@@ -62,7 +53,7 @@ T_Sol = sortrows(T_Sol, 'Start');
 x = T_Sol.Start;
 y = T_Sol{:, varNames};
 
-%Plot data
+%% Figure S1
 figure('Position',[25 25 900 1000])
 tiledlayout(4,1,'TileSpacing','compact','Padding','compact');
 nexttile(2)

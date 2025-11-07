@@ -3,12 +3,12 @@
 %Purpose: Makes heat map of cosine similarity of PMF factors to literature
 %Date Last Edited: 11/05/25
  
-%Clear workspace
+% Clear workspace
 clear
 clc
 close all
 
-%Labels
+% Generate labels
 studies = {
     'Hawkins 2010a Combustion'
     'Hawkins 2010a Marine'
@@ -46,7 +46,6 @@ studies = {
     'Xia 2022 Vegetative Detritus'
     'Xia 2022 BB'
 };
-
 factors = {
     'SC_M_t_._S_o_l_e_d_a_d'
     'SC_S_c_r_i_p_p_s_ _P_i_e_r'
@@ -58,7 +57,7 @@ factors = {
     'BB_S_c_r_i_p_p_s_ _P_i_e_r'
 };
 
-%Heatmap data
+% Generate cosine similarity matrix
 data = [
 0.78 0.82 0.66 0.56 0.22 0.27 0.13 0.23
 0.59 0.60 0.44 0.36 0.73 0.77 0.22 0.27
@@ -97,7 +96,7 @@ data = [
 0.72 0.68 0.58 0.51 0.67 0.73 0.60 0.58
 ];
 
-%Plot heatmap
+% Plot heatmap
 figure('Position',[25 25 1000 1000]);
 imagesc(data);
 colormap([linspace(1,0,256)', linspace(1,0,256)', ones(256,1)]);

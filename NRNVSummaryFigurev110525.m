@@ -5,12 +5,13 @@
 %Makes Figure 8
 %Date Last Edited: 11/05/25
 
-%Clear workspace
+% Clear workspace
 clear
 clc
 close all
 
-%Load in data
+% Read in bar labels, R-values, and mass concentrations of NR species and
+% PMF and NV PMF
 labels = {'NR C-OOA','NR MO-OOA','NR LV-OOA','NV BB','NV BB','NA','NR HOA','NR HOA','NA', ...
           'NR Nitrate','NR Nitrate','NR Ammonium','NR Ammonium','NA','NR Sulfate','NR Sulfate','NA', ...
           'NR LO-OOA','NR SV-OOA','NV FF','NV FF','NA','NV SC','NV SC','NR SR-OOA','NR MSA','NA','NV DC','NV DC'};
@@ -30,12 +31,11 @@ colors = {
 
 highlightBars = [3, 5, 8, 11, 13, 16, 19, 21, 24, 26, 29]; 
 
-%Create figure
 figure('Color','w','Position',[100 100 1400 800]);
 tiledlayout(2,1,'TileSpacing','tight','Padding','compact');
 barPositions = 1:length(values_bottom);
 
-%Plot NR-NV on bottom
+% Plot NR-NV on bottom
 nexttile(2)
 hold on
 for i = 1:length(values_bottom)
@@ -81,7 +81,7 @@ ylim([-0.2 1])
 xlim([0 length(values_bottom)+1])
 box on
 
-%Plot mass concentration of NR and NV factors and NR species
+% Plot mass concentration of NR and NV factors and NR species
 nexttile(1)
 hold on
 for i = 1:length(values_top)

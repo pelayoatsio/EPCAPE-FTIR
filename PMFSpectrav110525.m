@@ -9,28 +9,28 @@ clear
 clc
 close all
 
-%Get wavenumber
+%% Soledad
+% Read in wavenumber
 cd 'C:\PMF\090825PM1Sol'
 wavenumber = table2array(readtable('variables.TXT'));
 
-%Getting factors
+% Read in PMF factors
 cd 'C:\PMF\100625SolAmmSub30\soln_094'
 F_Table = readtable('F_FACTOR.TXT');
 F_Array = table2array(F_Table);
 
-%Normalized F_Array
+% Normalize PMF factors
 F_Array = F_Array ./ max(F_Array, [], 2);
 
-%Extract literature factors
+% Extract literature factors
 cd 'D:\EPCAPE Week 012025\FactorSpectra'
 Hawkins2010aMarine = readtable('Hawkins2010aMarine.csv');
 Hawkins2010aCombustion = readtable('Hawkins2010aCombustion.csv');
-%Need to normalize
 Hawkins2010aMarine.y = Hawkins2010aMarine.y / max(Hawkins2010aMarine.y);
 Hawkins2010aCombustion.y = Hawkins2010aCombustion.y / max(Hawkins2010aCombustion.y);
-Hawkins2010bPollutedMarine = readtable('Hawkins2010bPollutedMarine.csv')
-Hawkins2010bFossilFuelCombustion = readtable('Hawkins2010bFossilFuelCombustion.csv')
-Hawkins2010bBiomassBurning = readtable('Hawkins2010bBiomassBurning.csv')
+Hawkins2010bPollutedMarine = readtable('Hawkins2010bPollutedMarine.csv');
+Hawkins2010bFossilFuelCombustion = readtable('Hawkins2010bFossilFuelCombustion.csv');
+Hawkins2010bBiomassBurning = readtable('Hawkins2010bBiomassBurning.csv');
 Schwartz2010Combustion = readtable('Schwartz2010Combustion.csv');
 Schwartz2010Biogenic = readtable('Schwartz2010Biogenic.csv');
 Schwartz2010Combustion.y = Schwartz2010Combustion.y / max(Schwartz2010Combustion.y);
@@ -67,16 +67,13 @@ Xia2022VegetativeDetritus = readtable('Xia2022VegetativeDetritus.csv');
 Xia2022AgedFFC = readtable('Xia2022AgedFFC.csv');
 Xia2022BB = readtable('Xia2022BB.csv');
 
-%Interpolate
-% Extract the existing x and y
+% Interpolate
 x = Hawkins2010aMarine.x;
 y = Hawkins2010aMarine.y;
 y_rescaled = interp1(x, y, wavenumber, 'linear', 'extrap');
 Hawkins2010aMarine = table(wavenumber, y_rescaled, 'VariableNames', {'x', 'y'});
 if ismember('x', Hawkins2010aCombustion.Properties.VariableNames)
-    % Find unique rows based on the 'x' variable
     [~, uniqueIdx] = unique(Hawkins2010aCombustion.x, 'stable'); 
-    % Keep only rows with unique 'x' values
     Hawkins2010aCombustion = Hawkins2010aCombustion(uniqueIdx, :);
 end
 x = Hawkins2010aCombustion.x;
@@ -84,9 +81,7 @@ y = Hawkins2010aCombustion.y;
 y_rescaled = interp1(x, y, wavenumber, 'linear', 'extrap');
 Hawkins2010aCombustion = table(wavenumber, y_rescaled, 'VariableNames', {'x', 'y'});
 if ismember('x', Hawkins2010bFossilFuelCombustion.Properties.VariableNames)
-    % Find unique rows based on the 'x' variable
     [~, uniqueIdx] = unique(Hawkins2010bFossilFuelCombustion.x, 'stable'); 
-    % Keep only rows with unique 'x' values
     Hawkins2010bFossilFuelCombustion = Hawkins2010bFossilFuelCombustion(uniqueIdx, :);
 end
 x = Hawkins2010bFossilFuelCombustion.x;
@@ -94,9 +89,7 @@ y = Hawkins2010bFossilFuelCombustion.y;
 y_rescaled = interp1(x, y, wavenumber, 'linear', 'extrap');
 Hawkins2010bFossilFuelCombustion = table(wavenumber, y_rescaled, 'VariableNames', {'x', 'y'});
 if ismember('x', Hawkins2010bPollutedMarine.Properties.VariableNames)
-    % Find unique rows based on the 'x' variable
     [~, uniqueIdx] = unique(Hawkins2010bPollutedMarine.x, 'stable'); 
-    % Keep only rows with unique 'x' values
     Hawkins2010bPollutedMarine = Hawkins2010bPollutedMarine(uniqueIdx, :);
 end
 x = Hawkins2010bPollutedMarine.x;
@@ -104,9 +97,7 @@ y = Hawkins2010bPollutedMarine.y;
 y_rescaled = interp1(x, y, wavenumber, 'linear', 'extrap');
 Hawkins2010bPollutedMarine = table(wavenumber, y_rescaled, 'VariableNames', {'x', 'y'});
 if ismember('x', Hawkins2010bBiomassBurning.Properties.VariableNames)
-    % Find unique rows based on the 'x' variable
     [~, uniqueIdx] = unique(Hawkins2010bBiomassBurning.x, 'stable'); 
-    % Keep only rows with unique 'x' values
     Hawkins2010bBiomassBurning = Hawkins2010bBiomassBurning(uniqueIdx, :);
 end
 x = Hawkins2010bBiomassBurning.x;
@@ -349,40 +340,25 @@ AllSpectra = [AllSpectra;Xia2022AgedFFC.y'];
 AllSpectra = [AllSpectra;Xia2022VegetativeDetritus.y'];
 AllSpectra = [AllSpectra;Xia2022BB.y'];
 
-%Calc Cosine Similarity
-% Initialize CosineSimilarity array
+% Calc Cosine Similarity
 CosineSimilarity = zeros(size(AllSpectra, 1), size(F_Array, 1));
-
-% Loop through each row of F_Array
 for i = 1:size(F_Array, 1)
-    % Get the current row of F_Array
     rowF = F_Array(i, :);
-    
-    % Loop through each row of AllSpectra
     for j = 1:size(AllSpectra, 1)
-        % Get the current row of AllSpectra
         rowAllSpectra = AllSpectra(j, :);
-        
-        % Compute dot product and norms
         dotProduct = dot(rowF, rowAllSpectra);
         normProduct = norm(rowF) * norm(rowAllSpectra);
-        
-        % Calculate cosine similarity (handle potential division by zero)
         if normProduct == 0
-            CosineSimilarity(j, i) = 0; % Assign 0 if any vector is zero
+            CosineSimilarity(j, i) = 0;
         else
             CosineSimilarity(j, i) = dotProduct / normProduct;
         end
     end
 end
 
-
-% Round the CosineSimilarity array to the 2nd decimal place
 CosineSimilarity = round(CosineSimilarity, 3);
-% get maximum values and their indexes for each column
 [maxVals, maxIdx] = max(CosineSimilarity, [], 1);
 
-%Display Cos Sim
 disp('Indexes of maximum values for each column:')
 disp(maxIdx)
 disp('Maximum values for each column:')
@@ -395,7 +371,7 @@ t.TileSpacing = 'compact';
 
 % Loop through each row of F_Array to create subplots and reverse x-axis
 for i = 1:8
-    nexttile(i); % Move to the next tile
+    nexttile(i); 
     hold on;   
     box on;
     xlim([1500 3700])
@@ -403,107 +379,89 @@ for i = 1:8
 end
 
 nexttile(2+4)
-plot(wavenumber, F_Array(2, :),'k-', 'LineWidth', 1.5); % Plot the row against wavenumber
-plot(wavenumber, AllSpectra(27,:),'k--','LineWidth',1.0); %Chen 2018 Fontana FFC 0.95
+plot(wavenumber, F_Array(2, :),'k-', 'LineWidth', 1.5); 
+plot(wavenumber, AllSpectra(27,:),'k--','LineWidth',1.0); 
 yticklabels('')
 text(0.99, 0.95, {'Chen 2018 Fontana FFC', 'Cos Sim = 0.91'}, ...
     'Units', 'normalized', ...
     'HorizontalAlignment', 'right', ...
     'VerticalAlignment', 'top', ...
-    'FontUnits', 'points', ...   % prevents scaling on save
+    'FontUnits', 'points', ...   
     'FontSize', 12, ...
     'FontWeight', 'bold');
-% Add text to the top-right corner
-xlim_values = xlim; % Get the x-axis limits
-ylim_values = ylim; % Get the y-axis limits
-% Define the position for the text
-x_position = xlim_values(2); % Rightmost x-coordinate
-y_position = ylim_values(2); % Topmost y-coordinate
+xlim_values = xlim; 
+ylim_values = ylim; 
+x_position = xlim_values(2); 
+y_position = ylim_values(2); 
 
 nexttile(3+4)
-plot(wavenumber, F_Array(3, :),'k-', 'LineWidth', 1.5); % Plot the row against wavenumber
-plot(wavenumber, AllSpectra(11,:),'k--','LineWidth',1.0); %Shaw 2010 Ocean Derived 0.97
+plot(wavenumber, F_Array(3, :),'k-', 'LineWidth', 1.5); 
+plot(wavenumber, AllSpectra(11,:),'k--','LineWidth',1.0);
 yticklabels('')
 text(0.95, 0.95, {'Frossard 2011 ICEALOT Marine', 'Cos Sim = 0.94'}, ...
     'Units', 'normalized', ...
     'HorizontalAlignment', 'right', ...
     'VerticalAlignment', 'top', ...
-    'FontUnits', 'points', ...   % prevents scaling on save
+    'FontUnits', 'points', ...   
     'FontSize', 12, ...
     'FontWeight', 'bold');
 
 nexttile(4+4)
-plot(wavenumber, F_Array(4, :),'k-', 'LineWidth', 1.5); % Plot the row against wavenumber
-plot(wavenumber, AllSpectra(13,:),'k--','LineWidth',1.0); %Takahama 2011 Biomass Burning 0.91
+plot(wavenumber, F_Array(4, :),'k-', 'LineWidth', 1.5);
+plot(wavenumber, AllSpectra(13,:),'k--','LineWidth',1.0);
 yticklabels('')
 text(0.05, 0.95, {'Takahama 2010 BB', 'Cos Sim = 0.86'}, ...
     'Units', 'normalized', ...
     'HorizontalAlignment', 'left', ...
     'VerticalAlignment', 'top', ...
-    'FontUnits', 'points', ...   % prevents scaling on save
+    'FontUnits', 'points', ... 
     'FontSize', 12, ...
     'FontWeight', 'bold');
 
 nexttile(1+4)
-plot(wavenumber, F_Array(1, :),'k-', 'LineWidth', 1.5); % Plot the row against wavenumber
-plot(wavenumber, AllSpectra(16,:),'k--','LineWidth',1.0); %Hawkins 2010a Combustion 0.99
+plot(wavenumber, F_Array(1, :),'k-', 'LineWidth', 1.5); 
+plot(wavenumber, AllSpectra(16,:),'k--','LineWidth',1.0); 
 ylabel({'Mt. Soledad','<1 µm'},'fontsize',10,'fontweight','bold')
 text(0.8, 0.95, {'Corrigan 2013 FF2', 'Cos Sim = 0.98'}, ...
     'Units', 'normalized', ...
     'HorizontalAlignment', 'right', ...
     'VerticalAlignment', 'top', ...
-    'FontUnits', 'points', ...   % prevents scaling on save
+    'FontUnits', 'points', ...   
     'FontSize', 12, ...
     'FontWeight', 'bold');
 
-%%
-%%Redo for Pier
-%Get wavenumber
+%% Pier
+% Read in wavenumber
 cd 'C:\PMF\090825PM1Pier'
 wavenumber = table2array(readtable('variables.TXT'));
 
-%Getting factors
+% Read in PMF factors
 cd 'C:\PMF\100625PierAmmSub30v2\soln_094'
 F_Table = readtable('F_FACTOR.TXT');
 F_Array = table2array(F_Table);
 
-%
-%Normalized F_Array
+% Normalize PMF factors
 F_Array = F_Array ./ max(F_Array, [], 2);
 
-
-
-%Calc Cosine Similarity
+% Calculate cosine similarity
 CosineSimilarity = zeros(size(AllSpectra, 1), size(F_Array, 1));
-% Loop through each row of F_Array
 for i = 1:size(F_Array, 1)
-    % Get the current row of F_Array
     rowF = F_Array(i, :);
-    
-    % Loop through each row of AllSpectra
     for j = 1:size(AllSpectra, 1)
-        % Get the current row of AllSpectra
         rowAllSpectra = AllSpectra(j, :);
-        
-        % Compute dot product and norms
         dotProduct = dot(rowF, rowAllSpectra);
         normProduct = norm(rowF) * norm(rowAllSpectra);
-        
-        % Calculate cosine similarity (handle potential division by zero)
         if normProduct == 0
-            CosineSimilarity(j, i) = 0; % Assign 0 if any vector is zero
+            CosineSimilarity(j, i) = 0; 
         else
             CosineSimilarity(j, i) = dotProduct / normProduct;
         end
     end
 end
 
-% Round the CosineSimilarity array to the 2nd decimal place
 CosineSimilarity = round(CosineSimilarity, 4);
-% get maximum values and their indexes for each column
 [maxVals, maxIdx] = max(CosineSimilarity, [], 1);
 
-%Display Cos Sim
 disp('Indexes of maximum values for each column:')
 disp(maxIdx)
 
@@ -511,23 +469,23 @@ disp('Maximum values for each column:')
 disp(maxVals)
 
 % Plot Pier
-nexttile(15-12)
-plot(wavenumber, F_Array(1, :),'k-', 'LineWidth', 1.5); % Plot the row against wavenumber
-plot(wavenumber, AllSpectra(11,:),'k--','LineWidth',1.0); %Xia 2022 Vegetative Detritus (0.97)   
+nexttile(3)
+plot(wavenumber, F_Array(1, :),'k-', 'LineWidth', 1.5); 
+plot(wavenumber, AllSpectra(11,:),'k--','LineWidth',1.0); 
 yticklabels('')
 title('DC','fontsize',14)
 text(0.20, 0.95, {'Frossard 2011 ICEALOT Marine', 'Cos Sim = 0.95'}, ...
     'Units', 'normalized', ...
     'HorizontalAlignment', 'left', ...
     'VerticalAlignment', 'top', ...
-    'FontUnits', 'points', ...   % prevents scaling on save
+    'FontUnits', 'points', ...   
     'FontSize', 12, ...
     'FontWeight', 'bold');
 xticklabels('')
 
-nexttile(16-12)
-plot(wavenumber, F_Array(3, :),'k-', 'LineWidth', 1.5); % Plot the row against wavenumber
-plot(wavenumber, AllSpectra(13,:),'k--','LineWidth',1.0); %Takahama 2011 Biomass Burning (0.94)     
+nexttile(4)
+plot(wavenumber, F_Array(3, :),'k-', 'LineWidth', 1.5); 
+plot(wavenumber, AllSpectra(13,:),'k--','LineWidth',1.0);    
 yticklabels('')
 title('BB','fontsize',14)
 text(0.4, 0.95, {'Takahama 2011 BB', 'Cos Sim = 0.89'}, ...
@@ -539,33 +497,33 @@ text(0.4, 0.95, {'Takahama 2011 BB', 'Cos Sim = 0.89'}, ...
     'FontWeight', 'bold');
 xticklabels('')
 
-nexttile(14-12)
-plot(wavenumber, F_Array(4, :),'k-', 'LineWidth', 1.5); % Plot the row against wavenumber
-plot(wavenumber, AllSpectra(27,:),'k--','LineWidth',1.0); %Hawkins 2010a Combustion (0.99)
+nexttile(2)
+plot(wavenumber, F_Array(4, :),'k-', 'LineWidth', 1.5); 
+plot(wavenumber, AllSpectra(27,:),'k--','LineWidth',1.0); 
 title('FF','fontsize',14)
 yticklabels('')
 text(1, 0.95, {'Chen 2018 Fontana FFC', 'Cos Sim = 0.85'}, ...
     'Units', 'normalized', ...
     'HorizontalAlignment', 'right', ...
     'VerticalAlignment', 'top', ...
-    'FontUnits', 'points', ...   % prevents scaling on save
+    'FontUnits', 'points', ...   
     'FontSize', 12, ...
     'FontWeight', 'bold');
 xticklabels('')
 
-nexttile(13-12)
-plot(wavenumber, F_Array(2, :),'k-', 'LineWidth', 1.5); % Plot the row against wavenumber
-plot(wavenumber, AllSpectra(20,:),'k--','LineWidth',1.0); %Hawkins 2010a Combustion (0.99)
+nexttile(1)
+plot(wavenumber, F_Array(2, :),'k-', 'LineWidth', 1.5); 
+plot(wavenumber, AllSpectra(20,:),'k--','LineWidth',1.0); 
 ylabel({'Scripps Pier','<1 µm'},'fontsize',10,'fontweight','bold')
 title('SC','fontsize',14)
 text(0.95, 0.95, {'Takahama 2013 FF2', 'Cos Sim = 0.98'}, ...
     'Units', 'normalized', ...
     'HorizontalAlignment', 'right', ...
     'VerticalAlignment', 'top', ...
-    'FontUnits', 'points', ...   % prevents scaling on save
+    'FontUnits', 'points', ...   
     'FontSize', 12, ...
     'FontWeight', 'bold');
 xticklabels('')
 
-%%
+% Save figure
 exportgraphics(gcf, 'MainFigure1Spectra100525.png', 'Resolution', 600)
